@@ -95,6 +95,21 @@ detailing-webapp/
 
 ## 6. 검증 결과
 
+### 6-1. 배포 사이트 라이브 검증 (2026-12-02)
+
+배포된 <https://eric9048.github.io/wash-ledger/> 를 실제 Chromium(Playwright)으로 열어 **24개 항목 전부 통과**했습니다.
+
+- 뷰포트: **모바일 390×844 (DSF 2, 터치)** / **데스크톱 1280×900**
+- HTTP 200 · 제목 정상 · **가로 넘침 0px** · 하단 탭바 고정
+- 4개 탭(오늘 현장·월말 정산·차량·고객·설정·백업) 모두 렌더, 정산 금액 계산 일치(외부 45,000 + 실내 20,000 = 65,000 / 내 몫 47,000 / 원천징수 1,551 / 세후 45,449)
+- 완료 토글 → localStorage 저장 → 요약·정산 즉시 갱신
+- `manifest.json`·`app.js`·`styles.css`·`sw.js`·아이콘 5종 모두 200, **서비스 워커 등록·활성**, **오프라인 재로드 성공**
+- **콘솔 에러 0건 · 페이지 예외 0건 · 요청 실패 0건**, 외부 도메인 요청 0건(모든 리소스가 `eric9048.github.io` 하나)
+- 스크린샷: `evidence/deployed-mobile-today.png`, `deployed-mobile-settlement.png`, `deployed-mobile-cars.png`, `deployed-mobile-settings.png`, `deployed-desktop-today.png`
+- 실행: `python3 _dev/verify_live.py`
+
+### 6-2. 로컬 검증 (개발 단계)
+
 `_dev/verify.py` — 실제 Chromium(Playwright)으로 로컬 서버를 열어 확인했습니다.
 
 - 뷰포트: **모바일 390×844 (DSF 2, 터치)** / **데스크톱 1280×900**
