@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>출장세차 정산 — 현장 기록·월말 정산</title>
+<meta name="description" content="출장세차·디테일링 현장 기록과 월말 정산을 한 화면에서. 60:40 정산, 3.3% 원천징수, 엑셀 CSV 내보내기. 설치 없이 브라우저에서 동작합니다.">
+<meta name="theme-color" content="#178B72">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="세차정산">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="styles.css">
+<script>
+  if (location.search.indexOf('debug') > -1) {
+    window.__errs = [];
+    addEventListener('error', function (e) { window.__errs.push('error: ' + e.message); });
+    addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + e.reason); });
+  }
+</script>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar" aria-label="주 메뉴">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2s6 6.4 6 10.4a6 6 0 0 1-12 0c0-4 6-10.4 6-10.4Z"/><path d="m9 13.4 2.1 2.1 3.9-4.2"/></svg>
+      </span>
+      <div class="brand-text">
+        <strong>세차 정산</strong>
+        <small>DETAILING OPS</small>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <button type="button" class="nav-item is-active" data-view="today">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8.2 12.2 2.4 2.4 5-5.2"/></svg>
+        <span>오늘 현장</span>
+      </button>
+      <button type="button" class="nav-item" data-view="settle">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10.5M10 20V4.5M16 20v-6M22 20H2"/></svg>
+        <span>월말 정산</span>
+      </button>
+      <button type="button" class="nav-item" data-view="cars">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 15.5V18a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1v-1h10v1a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1v-2.5"/><path d="M4 15.5h16l-1.6-5.2A2 2 0 0 0 16.5 9h-9a2 2 0 0 0-1.9 1.3L4 15.5Z"/><path d="M7 12.5h.01M17 12.5h.01"/></svg>
+        <span>차량·고객</span>
+      </button>
+      <button type="button" class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.4 1Z"/></svg>
+        <span>설정·백업</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="save-state" id="saveStateSide"><span class="dot"></span><span>자동 저장</span></div>
+      <span class="version">MVP v0.1.0</span>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="eyebrow" id="pageEyebrow">TODAY</span>
+        <h1 id="pageTitle">오늘 현장</h1>
+      </div>
+      <div class="topbar-right">
+        <span class="save-pill" id="savePill"><span class="dot"></span>저장됨</span>
+      </div>
+    </header>
+
+    <!-- ============ ① 오늘 현장 ============ -->
+    <section class="view is-active" id="view-today" data-view="today">
+      <div class="date-row">
+        <button type="button" class="icon-btn" data-date-step="-1" aria-label="이전 날짜">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>
+        </button>
+        <div class="date-display">
+          <strong id="todayLabel">—</strong>
+          <span id="todaySub">—</span>
+        </div>
+        <button type="button" class="icon-btn" data-date-step="1" aria-label="다음 날짜">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnToday">오늘</button>
+      </div>
+
+      <div class="sample-banner" id="sampleBanner" hidden>
+        <div>
+          <strong>체험용 샘플 데이터로 시작했습니다</strong>
+          <p>모든 단지·차량·금액은 가상의 예시입니다. 실제 장부를 쓰려면 빈 상태로 초기화하세요.</p>
+        </div>
+        <div class="sample-banner-actions">
+          <button type="button" class="btn btn-sm btn-primary" id="btnStartEmpty">내 장부로 시작</button>
+          <button type="button" class="icon-btn" id="btnDismissSample" aria-label="안내 닫기">×</button>
+        </div>
+      </div>
+
+      <div class="today-hero">
+        <div class="hero-main">
+          <span class="hero-eyebrow">오늘 예상 세후 수익</span>
+          <div class="hero-amount"><strong id="todayNet">0</strong><span>원</span></div>
+          <p class="hero-note" id="todayNote">청구 0원 · 원천징수 반영</p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><span>완료</span><p><strong id="statDone">0</strong><em>대</em></p></div>
+          <div class="hero-stat"><span>미입차</span><p><strong id="statMissed">0</strong><em>대</em></p></div>
+          <div class="hero-stat"><span>실내</span><p><strong id="statIndoor">0</strong><em>건</em></p></div>
+          <div class="hero-stat"><span>전체</span><p><strong id="statTotal">0</strong><em>대</em></p></div>
+        </div>
+        <div class="hero-progress"><span id="heroProgressBar"></span></div>
+      </div>
+
+      <div class="chips" id="complexChips" role="group" aria-label="단지 필터"></div>
+
+      <div class="list-head">
+        <h2>차량 체크</h2>
+        <span id="listCount">0대</span>
+      </div>
+      <div class="car-list" id="todayList"></div>
+    </section>
+
+    <!-- ============ ② 월말 정산 ============ -->
+    <section class="view" id="view-settle" data-view="settle">
+      <div class="month-row">
+        <button type="button" class="icon-btn" data-month-step="-1" aria-label="이전 달">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>
+        </button>
+        <div class="month-field">
+          <span class="month-text" id="monthText">—</span>
+          <svg class="month-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+          <input type="month" id="monthPicker" aria-label="정산 월 선택">
+        </div>
+        <button type="button" class="icon-btn" data-month-step="1" aria-label="다음 달">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnThisMonth">이번 달</button>
+        <button type="button" class="btn btn-primary btn-sm export-top" id="btnCsvTop">CSV 내보내기</button>
+      </div>
+
+      <div class="settle-cards">
+        <div class="net-card">
+          <span class="eyebrow light">세후 실수령액</span>
+          <div class="net-amount"><strong id="mNet">0</strong><span>원</span></div>
+          <p class="net-sub" id="mNetSub">세전 0원</p>
+          <div class="net-split" id="mSplit">내 몫 60% · 업체 40%</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-cell"><span>총 청구합</span><strong id="mBilling">0</strong></div>
+          <div class="stat-cell"><span>완료</span><strong id="mDone">0</strong></div>
+          <div class="stat-cell"><span>미입차</span><strong id="mMissed">0</strong></div>
+          <div class="stat-cell"><span>실내</span><strong id="mIndoor">0</strong></div>
+        </div>
+      </div>
+
+      <div class="card breakdown-card">
+        <h2>정산 내역</h2>
+        <div class="breakdown" id="mBreakdown"></div>
+      </div>
+
+      <div class="card trend-card">
+        <div class="card-head">
+          <h2>최근 6개월 흐름</h2>
+          <span class="legend"><i class="swatch swatch-billing"></i>청구합 <i class="swatch swatch-net"></i>실수령</span>
+        </div>
+        <div class="trend" id="mTrend"></div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head">
+          <h2>단지별 정산</h2>
+          <span class="hint-inline" id="complexCount">0개 단지</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="complexTable">
+            <thead>
+              <tr><th>단지</th><th class="t-num hide-sm">차량</th><th class="t-num">완료</th><th class="t-num">미입차</th><th class="t-num">청구합</th><th class="t-num hide-sm">실내</th><th class="t-num">내 몫</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head">
+          <h2>차량별 상세</h2>
+          <span class="hint-inline" id="monthLabelInline"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="carTable">
+            <thead>
+              <tr><th>차량</th><th class="hide-sm">단지</th><th class="t-num hide-sm">단가</th><th class="t-num">완료</th><th class="t-num">미입차</th><th class="t-num hide-sm">외부 청구</th><th class="t-num hide-sm">실내</th><th class="t-num">합계</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="export-bar">
+        <button type="button" class="btn btn-primary btn-block" id="btnCsv">CSV로 내보내기 (엑셀용)</button>
+        <p>엑셀에서 한글 깨짐 없이 열리는 UTF-8 형식입니다.</p>
+      </div>
+    </section>
+
+    <!-- ============ ③ 차량·고객 관리 ============ -->
+    <section class="view" id="view-cars" data-view="cars">
+      <div class="cars-toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input type="search" id="carSearch" placeholder="차량번호·단지·차종 검색" autocomplete="off">
+        </label>
+        <button type="button" class="btn btn-primary" id="btnAddCar">차량 추가</button>
+      </div>
+      <div class="manage-list" id="carManageList"></div>
+    </section>
+
+    <!-- ============ ④ 설정·백업 ============ -->
+    <section class="view" id="view-settings" data-view="settings">
+      <div class="card settings-card">
+        <h2>정산 비율</h2>
+        <p class="hint">청구금을 나누는 기준입니다. 실내(디테일링) 작업비는 비율과 상관없이 100% 내 몫으로 계산됩니다.</p>
+        <div class="ratio-visual" aria-hidden="true">
+          <span class="ratio-mine" id="ratioMineBar">60%</span>
+          <span class="ratio-partner" id="ratioPartnerBar">40%</span>
+        </div>
+        <div class="setting-row">
+          <label class="field-inline" for="setPct">내 몫</label>
+          <div class="input-unit">
+            <input type="number" id="setPct" min="0" max="100" step="1" inputmode="numeric">
+            <span>%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="field-inline">업체 몫</span>
+          <strong class="setting-value" id="setPartner">40%</strong>
+        </div>
+        <p class="hint">기본값 60%는 세차 업체와의 표준 정산 비율입니다. 계약이 다르면 여기서 바꾸세요.</p>
+      </div>
+
+      <div class="card settings-card">
+        <h2>원천징수</h2>
+        <label class="switch-row" for="setWithhold">
+          <span>
+            <strong>3.3% 공제 적용</strong>
+            <small>세전 내 몫에서 원천징수를 빼고 실수령액을 계산합니다.</small>
+          </span>
+          <span class="switch"><input type="checkbox" id="setWithhold"><i></i></span>
+        </label>
+        <div class="setting-row">
+          <label class="field-inline" for="setWithholdPct">공제율</label>
+          <div class="input-unit">
+            <input type="number" id="setWithholdPct" min="0" max="30" step="0.1" inputmode="decimal">
+            <span>%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card settings-card">
+        <h2>데이터</h2>
+        <div class="data-stats" id="dataStats"></div>
+        <div class="data-actions">
+          <button type="button" class="btn btn-soft" id="btnExportJson">JSON 백업 내보내기</button>
+          <button type="button" class="btn btn-soft" id="btnImportJson">백업 불러오기</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <div class="data-actions">
+          <button type="button" class="btn btn-soft" id="btnLoadSample">샘플 데이터 불러오기</button>
+          <button type="button" class="btn btn-danger-ghost" id="btnReset">내 장부 빈 상태로 초기화</button>
+        </div>
+        <p class="hint">데이터는 이 브라우저(이 기기)에만 저장됩니다. 서버로 보내지 않으니, 기기를 바꾸거나 브라우저 기록을 지우기 전에 JSON 백업을 받아 두세요.</p>
+      </div>
+
+      <div class="card about-card">
+        <h2>홈 화면에 추가</h2>
+        <ol class="about-list">
+          <li><strong>iPhone</strong> — 사파리에서 열고 공유 버튼 → <em>홈 화면에 추가</em></li>
+          <li><strong>Android</strong> — 크롬 메뉴 → <em>홈 화면에 추가</em></li>
+        </ol>
+        <p class="hint">홈 화면에 추가하면 앱처럼 전체 화면으로 열리고, 전파가 약한 주차장에서도 기록이 유지됩니다.</p>
+        <div class="about-foot">
+          <span>출장세차 정산 · MVP v0.1.0</span>
+          <span id="lastSaved">—</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="하단 메뉴">
+    <button type="button" class="tab-item is-active" data-view="today">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8.2 12.2 2.4 2.4 5-5.2"/></svg>
+      <span>오늘 현장</span>
+    </button>
+    <button type="button" class="tab-item" data-view="settle">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10.5M10 20V4.5M16 20v-6M22 20H2"/></svg>
+      <span>월말 정산</span>
+    </button>
+    <button type="button" class="tab-item" data-view="cars">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 15.5V18a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1v-1h10v1a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1v-2.5"/><path d="M4 15.5h16l-1.6-5.2A2 2 0 0 0 16.5 9h-9a2 2 0 0 0-1.9 1.3L4 15.5Z"/><path d="M7 12.5h.01M17 12.5h.01"/></svg>
+      <span>차량·고객</span>
+    </button>
+    <button type="button" class="tab-item" data-view="settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.4 1Z"/></svg>
+      <span>설정·백업</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 차량 추가/수정 -->
+<dialog id="carDialog" class="sheet">
+  <form id="carForm" novalidate>
+    <div class="sheet-head">
+      <h2 id="carDialogTitle">차량 추가</h2>
+      <button type="button" class="icon-btn" data-close aria-label="닫기">×</button>
+    </div>
+    <div class="form-body">
+      <label class="field">
+        <span>단지명 <b>*</b></span>
+        <input type="text" name="complex" list="complexList" placeholder="예: 푸른마을 1단지" autocomplete="off" required>
+      </label>
+      <datalist id="complexList"></datalist>
+      <label class="field">
+        <span>차량번호 <b>*</b></span>
+        <input type="text" name="plate" placeholder="예: 12가 3456" autocomplete="off" required>
+      </label>
+      <label class="field">
+        <span>차종</span>
+        <input type="text" name="model" placeholder="예: 그랜저" autocomplete="off">
+      </label>
+      <div class="field">
+        <span>단가 유형</span>
+        <div class="segmented" id="rateTypeGroup" role="radiogroup" aria-label="단가 유형">
+          <button type="button" class="seg-btn is-active" data-rate-type="visit" aria-pressed="true">회당 단가</button>
+          <button type="button" class="seg-btn" data-rate-type="month" aria-pressed="false">월 단가</button>
+        </div>
+        <input type="hidden" name="rateType" value="visit">
+        <small class="field-note">월 단가는 완료 기록이 있는 달에 1회 청구됩니다.</small>
+      </div>
+      <label class="field">
+        <span>단가 (원)</span>
+        <input type="number" name="rate" min="0" step="1000" inputmode="numeric" placeholder="15000">
+      </label>
+      <label class="field">
+        <span>실내 작업비 (원)</span>
+        <input type="number" name="indoorRate" min="0" step="1000" inputmode="numeric" placeholder="25000">
+      </label>
+      <label class="field field-wide">
+        <span>메모</span>
+        <textarea name="memo" rows="2" placeholder="예: 101동 지하 2층, 2·4주만 방문"></textarea>
+      </label>
+    </div>
+    <p class="form-error" id="carFormError" role="alert"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-ghost" data-close>취소</button>
+      <button type="submit" class="btn btn-primary">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 확인 -->
+<dialog id="confirmDialog" class="modal-sm">
+  <h2 id="confirmTitle">확인</h2>
+  <p id="confirmMessage"></p>
+  <div class="sheet-actions">
+    <button type="button" class="btn btn-ghost" id="confirmCancel">취소</button>
+    <button type="button" class="btn btn-danger" id="confirmOk">확인</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

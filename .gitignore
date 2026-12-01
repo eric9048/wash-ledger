@@ -1,0 +1,7 @@
+# 개발·검증용 폴더 (배포 대상 아님)
+_dev/
+evidence/
+
+# OS 메타데이터
+.DS_Store
+Thumbs.db

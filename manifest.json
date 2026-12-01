@@ -1,0 +1,18 @@
+{
+  "name": "출장세차 정산 — 현장 기록·월말 정산",
+  "short_name": "세차정산",
+  "description": "출장세차·디테일링 현장 기록과 월말 정산을 한 화면에서. 60:40 정산, 3.3% 원천징수, CSV 내보내기.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF4E9",
+  "theme_color": "#178B72",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
